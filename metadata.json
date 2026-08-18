@@ -1,0 +1,6 @@
+{
+  "name": "Wayland Air Mouse",
+  "description": "Control Arch Linux Wayland with air gyro mouse, trackpad, shortcuts, and ultra low-latency socket server.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
