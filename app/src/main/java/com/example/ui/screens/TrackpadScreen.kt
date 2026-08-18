@@ -1,19 +1,12 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -21,19 +14,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.CyberButton
 import com.example.ui.components.GlassCard
 import com.example.ui.components.StatusBadge
-import com.example.ui.components.TrackpadIcon
 import com.example.ui.components.TrackpadSurface
-import com.example.ui.theme.ArchCyan
-import com.example.ui.theme.NeonEmerald
-import com.example.ui.theme.NeonViolet
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.AccentSky
+import com.example.ui.theme.StatusGreen
 import com.example.ui.theme.TextSecondary
 import com.example.viewmodel.MainViewModel
 
@@ -44,16 +32,15 @@ fun TrackpadScreen(
 ) {
     val config by viewModel.config.collectAsState()
     val pingMs by viewModel.lastPingMs.collectAsState()
-    val packetsSent by viewModel.packetsSent.collectAsState()
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Quick Top Bar Stats
+        // Quick Top Bar Stats & Preset Speeds
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -61,7 +48,7 @@ fun TrackpadScreen(
         ) {
             StatusBadge(
                 label = if (pingMs >= 0) "LATENCIA: ${pingMs}ms" else "SINCRONIZADO",
-                color = if (pingMs in 0..15) NeonEmerald else ArchCyan
+                color = if (pingMs in 0..20) StatusGreen else AccentSky
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -104,13 +91,13 @@ fun TrackpadScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "👆 1 Tap = Clic",
+                    text = "👆 1 Tap: Clic",
                     color = TextSecondary,
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace
                 )
                 Text(
-                    text = "✌️ 2 Dedos = Scroll",
+                    text = "✌️ 2 Dedos: Scroll",
                     color = TextSecondary,
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace

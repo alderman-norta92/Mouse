@@ -24,7 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,10 +33,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -47,27 +45,21 @@ import androidx.compose.ui.unit.sp
 import com.example.model.ButtonState
 import com.example.model.GyroMode
 import com.example.model.MouseButton
-import com.example.ui.components.AirMouseIcon
-import com.example.ui.components.ArchLinuxLogo
 import com.example.ui.components.CyberButton
+import com.example.ui.components.CyberSlider
 import com.example.ui.components.GlassCard
 import com.example.ui.components.GyroVisualizerCanvas
 import com.example.ui.components.StatusBadge
 import com.example.ui.components.triggerHapticFeedback
-import com.example.ui.theme.ArchBlue
-import com.example.ui.theme.ArchCyan
+import com.example.ui.theme.AccentIndigo
+import com.example.ui.theme.AccentSky
 import com.example.ui.theme.BackgroundCard
-import com.example.ui.theme.BackgroundDark
+import com.example.ui.theme.BackgroundSurface
 import com.example.ui.theme.GlassBorder
-import com.example.ui.theme.GlassSurface
-import com.example.ui.theme.NeonAmber
-import com.example.ui.theme.NeonCoral
-import com.example.ui.theme.NeonEmerald
-import com.example.ui.theme.NeonViolet
+import com.example.ui.theme.StatusGreen
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
-import com.example.ui.theme.WaylandGold
 import com.example.viewmodel.MainViewModel
 import kotlin.math.abs
 
@@ -85,18 +77,18 @@ fun AirMouseScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Gyro HUD Visualizer
+        // Gyro HUD Visualizer (Immersive Orbital Sphere)
         GyroVisualizerCanvas(
             sensorData = liveData,
             isPointerActive = isPointerActive,
             modifier = Modifier.fillMaxWidth()
         )
 
-        // Gyro Calibration & Mode Switch Bar
+        // Gyro Mode / Calibrate Zero Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -104,11 +96,11 @@ fun AirMouseScreen(
         ) {
             StatusBadge(
                 label = when (config.gyroMode) {
-                    GyroMode.HOLD_CLUTCH -> "MODO GATILLO"
-                    GyroMode.TOGGLE_LOCK -> if (isPointerActive) "GYRO ACTIVO" else "GYRO PAUSA"
+                    GyroMode.HOLD_CLUTCH -> "GATILLO TÁCTIL"
+                    GyroMode.TOGGLE_LOCK -> if (isPointerActive) "BLOQUEO ACTIVO" else "PAUSA"
                     GyroMode.ALWAYS_ON -> "SIEMPRE ACTIVO"
                 },
-                color = if (isPointerActive) NeonEmerald else TextMuted
+                color = if (isPointerActive) StatusGreen else TextMuted
             )
 
             CyberButton(
@@ -120,8 +112,8 @@ fun AirMouseScreen(
                     Icon(
                         imageVector = Icons.Default.Autorenew,
                         contentDescription = "Calibrar Cero",
-                        tint = ArchCyan,
-                        modifier = Modifier.size(16.dp)
+                        tint = AccentSky,
+                        modifier = Modifier.size(15.dp)
                     )
                 }
             )
@@ -131,22 +123,22 @@ fun AirMouseScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(130.dp)
+                .height(110.dp)
                 .clip(RoundedCornerShape(24.dp))
                 .background(
                     if (isPointerActive) {
-                        Brush.radialGradient(
-                            colors = listOf(Color(0xFF0F3D3E), Color(0xFF071F28), Color(0xFF06131D))
+                        Brush.verticalGradient(
+                            listOf(Color(0xFF162524), Color(0xFF111D1E))
                         )
                     } else {
                         Brush.verticalGradient(
-                            colors = listOf(Color(0xFF131D30), Color(0xFF0B1220))
+                            listOf(BackgroundCard, Color(0xFF141418))
                         )
                     }
                 )
                 .border(
-                    width = if (isPointerActive) 2.dp else 1.dp,
-                    color = if (isPointerActive) NeonEmerald else GlassBorder,
+                    width = 1.dp,
+                    color = if (isPointerActive) StatusGreen else GlassBorder,
                     shape = RoundedCornerShape(24.dp)
                 )
                 .pointerInput(config.gyroMode) {
@@ -178,60 +170,76 @@ fun AirMouseScreen(
                 .testTag("air_mouse_clutch_area"),
             contentAlignment = Alignment.Center
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+            // Top highlight reflection
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .align(Alignment.TopCenter)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color.Transparent, if (isPointerActive) StatusGreen.copy(alpha = 0.3f) else AccentSky.copy(alpha = 0.2f), Color.Transparent)
+                        )
+                    )
+            )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.padding(horizontal = 16.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(44.dp)
                         .clip(CircleShape)
-                        .background(if (isPointerActive) NeonEmerald.copy(alpha = 0.2f) else GlassSurface)
-                        .border(1.dp, if (isPointerActive) NeonEmerald else ArchCyan, CircleShape),
+                        .background(if (isPointerActive) StatusGreen.copy(alpha = 0.2f) else Color(0xFF16181D))
+                        .border(1.dp, if (isPointerActive) StatusGreen else GlassBorder, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (isPointerActive) Icons.Default.LockOpen else Icons.Default.Lock,
                         contentDescription = "Estado Puntero",
-                        tint = if (isPointerActive) NeonEmerald else ArchCyan,
-                        modifier = Modifier.size(24.dp)
+                        tint = if (isPointerActive) StatusGreen else AccentSky,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = when (config.gyroMode) {
-                        GyroMode.HOLD_CLUTCH -> if (isPointerActive) "TRANSMITIENDO MOVIMIENTO..." else "MANTÉN PRESIONADO PARA MOVER"
-                        GyroMode.TOGGLE_LOCK -> if (isPointerActive) "PUNTERO ACTIVO (TOCA PARA PAUSAR)" else "PUNTERO PAUSADO (TOCA PARA ACTIVAR)"
-                        GyroMode.ALWAYS_ON -> "PUNTERO EN VIVO"
-                    },
-                    color = if (isPointerActive) NeonEmerald else TextPrimary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
-                    fontFamily = FontFamily.Monospace
-                )
-                Text(
-                    text = "Gira tu mano en el aire para dirigir el ratón en Wayland",
-                    color = TextMuted,
-                    fontSize = 11.sp
-                )
+
+                Column {
+                    Text(
+                        text = when (config.gyroMode) {
+                            GyroMode.HOLD_CLUTCH -> if (isPointerActive) "TRANSMITIENDO MOVIMIENTO..." else "MANTÉN AQUÍ PARA MOVER"
+                            GyroMode.TOGGLE_LOCK -> if (isPointerActive) "PUNTERO ACTIVO (TOCA PARA PAUSAR)" else "PUNTERO EN PAUSA"
+                            GyroMode.ALWAYS_ON -> "PUNTERO CONTINUO ACTIVO"
+                        },
+                        color = if (isPointerActive) StatusGreen else TextPrimary,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        letterSpacing = 0.3.sp
+                    )
+                    Text(
+                        text = "Mueve tu dispositivo en el aire para desplazar el cursor",
+                        color = TextMuted,
+                        fontSize = 11.sp
+                    )
+                }
             }
         }
 
-        // Physical Mouse Buttons (Left, Middle, Right) + Kinetic Scroll Gutter
+        // Dual Big Pill Click Buttons (from Immersive UI template) + Center Scroll Wheel
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(96.dp),
+                .height(86.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Left Click
+            // Left Click Pill
             Box(
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(1.3f)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF132845), Color(0xFF091424))))
-                    .border(1.dp, ArchCyan.copy(alpha = 0.6f), RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(32.dp))
+                    .background(BackgroundCard)
+                    .border(1.dp, GlassBorder, RoundedCornerShape(32.dp))
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onPress = {
@@ -245,82 +253,63 @@ fun AirMouseScreen(
                     .testTag("air_left_click"),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("CLIC IZQ", color = ArchCyan, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("Principal", color = TextMuted, fontSize = 10.sp)
-                }
-            }
-
-            // Center Scroll Strip + Middle Click
-            Column(
-                modifier = Modifier
-                    .width(76.dp)
-                    .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                // Scroll Up/Down Drag Gutter
+                // Top gradient hairline
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF0E1A2D))
-                        .border(1.dp, NeonViolet.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-                        .pointerInput(Unit) {
-                            detectDragGestures { change, dragAmount ->
-                                change.consume()
-                                val scrollAmount = -(dragAmount.y * 0.35f * config.scrollSensitivity)
-                                if (abs(scrollAmount) > 0.05f) {
-                                    triggerHapticFeedback(context, 0)
-                                    viewModel.sendScroll(0f, scrollAmount)
-                                }
-                            }
-                        }
-                        .testTag("air_scroll_strip"),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "↕ RUEDA",
-                        color = NeonViolet,
-                        fontSize = 10.sp,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                // Middle Click Button
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFF131F33))
-                        .border(1.dp, GlassBorder, RoundedCornerShape(10.dp))
-                        .pointerInput(Unit) {
-                            detectTapGestures(
-                                onPress = {
-                                    triggerHapticFeedback(context, 1)
-                                    viewModel.sendMouseButton(MouseButton.MIDDLE, ButtonState.DOWN)
-                                    tryAwaitRelease()
-                                    viewModel.sendMouseButton(MouseButton.MIDDLE, ButtonState.UP)
-                                }
+                        .height(1.dp)
+                        .align(Alignment.TopCenter)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color.Transparent, AccentSky.copy(alpha = 0.25f), Color.Transparent)
                             )
-                        }
-                        .testTag("air_middle_click"),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("MEDIO", color = TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                }
+                        )
+                )
+                Text(
+                    text = "Left Click",
+                    color = TextSecondary,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp
+                )
             }
 
-            // Right Click
+            // Center Scroll Strip
             Box(
                 modifier = Modifier
-                    .weight(1f)
+                    .width(44.dp)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF132845), Color(0xFF091424))))
-                    .border(1.dp, NeonCoral.copy(alpha = 0.6f), RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(BackgroundCard)
+                    .border(1.dp, GlassBorder, RoundedCornerShape(22.dp))
+                    .pointerInput(Unit) {
+                        detectDragGestures { change, dragAmount ->
+                            change.consume()
+                            val scrollAmount = -(dragAmount.y * 0.35f * config.scrollSensitivity)
+                            if (abs(scrollAmount) > 0.05f) {
+                                triggerHapticFeedback(context, 0)
+                                viewModel.sendScroll(0f, scrollAmount)
+                            }
+                        }
+                    }
+                    .testTag("air_scroll_strip"),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "↕",
+                    color = AccentSky,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            // Right Click Pill
+            Box(
+                modifier = Modifier
+                    .weight(1.3f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(32.dp))
+                    .background(BackgroundCard)
+                    .border(1.dp, GlassBorder, RoundedCornerShape(32.dp))
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onPress = {
@@ -334,57 +323,71 @@ fun AirMouseScreen(
                     .testTag("air_right_click"),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("CLIC DER", color = NeonCoral, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("Menú Contextual", color = TextMuted, fontSize = 10.sp)
-                }
+                // Top gradient hairline
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .align(Alignment.TopCenter)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color.Transparent, AccentSky.copy(alpha = 0.25f), Color.Transparent)
+                            )
+                        )
+                )
+                Text(
+                    text = "Right Click",
+                    color = TextSecondary,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp
+                )
             }
         }
 
-        // Quick Wayland Arch Actions Row
-        GlassCard(modifier = Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = "ACCIONES RÁPIDAS ARCH WAYLAND",
-                    color = ArchCyan,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace
-                )
+        // Quick Sensitivity Slider Bar (matching template)
+        CyberSlider(
+            value = config.gyroSensitivity,
+            onValueChange = { viewModel.updateConfig { c -> c.copy(gyroSensitivity = it) } },
+            valueRange = 0.2f..3.0f,
+            label = "Sensibilidad Giroscopio",
+            valueFormatted = "%.2fx".format(config.gyroSensitivity),
+            tintColor = AccentSky
+        )
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    CyberButton(
-                        text = "Super",
-                        onClick = { viewModel.sendCommand("ROFI") },
-                        isPrimary = false,
-                        modifier = Modifier.weight(1f),
-                        testTag = "quick_super_btn"
-                    )
-                    CyberButton(
-                        text = "Esc",
-                        onClick = { viewModel.sendKey("ESC") },
-                        isPrimary = false,
-                        modifier = Modifier.weight(1f),
-                        testTag = "quick_esc_btn"
-                    )
-                    CyberButton(
-                        text = "Enter",
-                        onClick = { viewModel.sendKey("ENTER") },
-                        isPrimary = false,
-                        modifier = Modifier.weight(1f),
-                        testTag = "quick_enter_btn"
-                    )
-                    CyberButton(
-                        text = "Play/Pausa",
-                        onClick = { viewModel.sendCommand("MEDIA_PLAY") },
-                        isPrimary = false,
-                        modifier = Modifier.weight(1.2f),
-                        testTag = "quick_play_btn"
-                    )
-                }
+        // Quick Keys Row
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                CyberButton(
+                    text = "Super",
+                    onClick = { viewModel.sendCommand("ROFI") },
+                    isPrimary = false,
+                    modifier = Modifier.weight(1f),
+                    testTag = "quick_super_btn"
+                )
+                CyberButton(
+                    text = "Esc",
+                    onClick = { viewModel.sendKey("ESC") },
+                    isPrimary = false,
+                    modifier = Modifier.weight(1f),
+                    testTag = "quick_esc_btn"
+                )
+                CyberButton(
+                    text = "Enter",
+                    onClick = { viewModel.sendKey("ENTER") },
+                    isPrimary = false,
+                    modifier = Modifier.weight(1f),
+                    testTag = "quick_enter_btn"
+                )
+                CyberButton(
+                    text = "Play",
+                    onClick = { viewModel.sendCommand("MEDIA_PLAY") },
+                    isPrimary = false,
+                    modifier = Modifier.weight(1f),
+                    testTag = "quick_play_btn"
+                )
             }
         }
     }

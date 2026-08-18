@@ -1,6 +1,6 @@
 package com.example.ui.components
 
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -10,11 +10,17 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,12 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontFamily
@@ -35,14 +39,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.LiveSensorData
-import com.example.ui.theme.ArchCyan
-import com.example.ui.theme.BackgroundDark
+import com.example.ui.theme.AccentIndigo
+import com.example.ui.theme.AccentSky
+import com.example.ui.theme.BackgroundSurface
 import com.example.ui.theme.GlassBorder
-import com.example.ui.theme.NeonCoral
-import com.example.ui.theme.NeonEmerald
-import com.example.ui.theme.NeonViolet
+import com.example.ui.theme.StatusGreen
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.TextSecondary
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -52,224 +56,180 @@ fun GyroVisualizerCanvas(
     modifier: Modifier = Modifier,
     isPointerActive: Boolean = false
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    val pulseAnim by infiniteTransition.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 1.15f,
+    val infiniteTransition = rememberInfiniteTransition(label = "orbit_spin")
+    val orbitRotation by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
+            animation = tween(20000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
         ),
-        label = "pulseRadius"
+        label = "orbitSpin"
     )
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(200.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(Color(0xFF070D1A))
-            .border(1.dp, GlassBorder, RoundedCornerShape(20.dp))
+            .height(230.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(BackgroundSurface)
+            .border(1.dp, GlassBorder, RoundedCornerShape(24.dp)),
+        contentAlignment = Alignment.Center
     ) {
+        // Ambient backdrop radial glow from Immersive UI
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            val center = Offset(w / 2f, h / 2f)
-            val radius = (h * 0.40f)
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val glowRadius = size.height * 0.75f
 
-            // Draw cybernetic grid
-            val gridSpacing = 24.dp.toPx()
-            var gx = 0f
-            while (gx < w) {
-                drawLine(
-                    color = Color(0xFF132038).copy(alpha = 0.4f),
-                    start = Offset(gx, 0f),
-                    end = Offset(gx, h),
-                    strokeWidth = 1f
-                )
-                gx += gridSpacing
-            }
-            var gy = 0f
-            while (gy < h) {
-                drawLine(
-                    color = Color(0xFF132038).copy(alpha = 0.4f),
-                    start = Offset(0f, gy),
-                    end = Offset(w, gy),
-                    strokeWidth = 1f
-                )
-                gy += gridSpacing
-            }
-
-            // Radial backdrop glow
-            val glowColor = if (isPointerActive) NeonEmerald.copy(alpha = 0.22f) else ArchCyan.copy(alpha = 0.12f)
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(glowColor, Color.Transparent),
+                    colors = listOf(
+                        (if (isPointerActive) StatusGreen else AccentSky).copy(alpha = 0.10f),
+                        Color.Transparent
+                    ),
                     center = center,
-                    radius = radius * 1.5f
+                    radius = glowRadius
                 ),
-                radius = radius * 1.5f,
+                radius = glowRadius,
                 center = center
             )
+        }
 
-            // Outer radar orbital rings
-            drawCircle(
-                color = if (isPointerActive) NeonEmerald.copy(alpha = 0.6f) else ArchCyan.copy(alpha = 0.35f),
-                radius = radius,
-                center = center,
-                style = Stroke(width = 1.5.dp.toPx())
-            )
+        // Circular Gyro Sphere Container (w-56 h-56 style)
+        Box(
+            modifier = Modifier
+                .size(200.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF13151A))
+                .border(1.dp, Color(0x1AFFFFFF), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            // Rotating Dashed Orbit Canvas & Live Horizon Reticle
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val orbitRadius = size.width * 0.42f
 
-            drawCircle(
-                color = ArchCyan.copy(alpha = 0.15f),
-                radius = radius * 0.65f,
-                center = center,
-                style = Stroke(width = 1.dp.toPx())
-            )
+                // Dashed rotating ring
+                rotate(degrees = orbitRotation, pivot = center) {
+                    drawCircle(
+                        color = Color(0xFF334155).copy(alpha = 0.5f),
+                        radius = orbitRadius,
+                        center = center,
+                        style = Stroke(
+                            width = 2.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f), 0f)
+                        )
+                    )
+                }
 
-            if (isPointerActive) {
+                // Orbiting satellite dot
+                val rad = Math.toRadians((orbitRotation + sensorData.rollDeg).toDouble())
+                val satX = (center.x + orbitRadius * cos(rad)).toFloat()
+                val satY = (center.y + orbitRadius * sin(rad)).toFloat()
+
+                // Satellite glow
                 drawCircle(
-                    color = NeonEmerald.copy(alpha = 0.3f),
-                    radius = radius * pulseAnim,
-                    center = center,
-                    style = Stroke(width = 1.dp.toPx())
+                    brush = Brush.radialGradient(
+                        colors = listOf(AccentSky.copy(alpha = 0.6f), Color.Transparent),
+                        center = Offset(satX, satY),
+                        radius = 16.dp.toPx()
+                    ),
+                    radius = 16.dp.toPx(),
+                    center = Offset(satX, satY)
                 )
+                // Satellite core
+                drawCircle(
+                    color = AccentSky,
+                    radius = 4.dp.toPx(),
+                    center = Offset(satX, satY)
+                )
+
+                // Artificial Horizon reticle
+                val pitchOffset = (sensorData.pitchDeg / 90f) * (orbitRadius * 0.5f)
+                rotate(degrees = sensorData.rollDeg, pivot = center) {
+                    val hy = center.y + pitchOffset
+                    drawLine(
+                        color = (if (isPointerActive) StatusGreen else AccentSky).copy(alpha = 0.7f),
+                        start = Offset(center.x - 24.dp.toPx(), hy),
+                        end = Offset(center.x + 24.dp.toPx(), hy),
+                        strokeWidth = 2.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
+
+                // Dynamic aim point from live gyro velocity
+                val reticleX = (center.x + sensorData.gyroZ * -14.dp.toPx()).coerceIn(center.x - orbitRadius * 0.7f, center.x + orbitRadius * 0.7f)
+                val reticleY = (center.y + sensorData.gyroX * -14.dp.toPx()).coerceIn(center.y - orbitRadius * 0.7f, center.y + orbitRadius * 0.7f)
+
+                if (isPointerActive) {
+                    drawCircle(
+                        color = StatusGreen,
+                        radius = 3.dp.toPx(),
+                        center = Offset(reticleX, reticleY)
+                    )
+                }
             }
 
-            // Artificial Horizon (Rotated by Roll and Pitch)
-            val pitchOffset = (sensorData.pitchDeg / 90f) * (radius * 0.6f)
-            rotate(degrees = sensorData.rollDeg, pivot = center) {
-                // Horizon line
-                val horizonY = center.y + pitchOffset
-                drawLine(
-                    color = if (isPointerActive) NeonEmerald else ArchCyan,
-                    start = Offset(center.x - radius * 0.75f, horizonY),
-                    end = Offset(center.x + radius * 0.75f, horizonY),
-                    strokeWidth = 2.dp.toPx(),
-                    cap = StrokeCap.Round
+            // Center Vibration Icon & State from Immersive UI
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Vibration,
+                    contentDescription = "Giroscopio",
+                    tint = if (isPointerActive) StatusGreen else AccentSky,
+                    modifier = Modifier.size(36.dp)
                 )
-
-                // Pitch ladder markers
-                drawLine(
-                    color = ArchCyan.copy(alpha = 0.5f),
-                    start = Offset(center.x - 15.dp.toPx(), horizonY - 20.dp.toPx()),
-                    end = Offset(center.x + 15.dp.toPx(), horizonY - 20.dp.toPx()),
-                    strokeWidth = 1.5.dp.toPx()
-                )
-                drawLine(
-                    color = ArchCyan.copy(alpha = 0.5f),
-                    start = Offset(center.x - 15.dp.toPx(), horizonY + 20.dp.toPx()),
-                    end = Offset(center.x + 15.dp.toPx(), horizonY + 20.dp.toPx()),
-                    strokeWidth = 1.5.dp.toPx()
-                )
-            }
-
-            // Dynamic Aim Reticle (Moved by live gyro velocity)
-            val reticleX = (center.x + sensorData.gyroZ * -18.dp.toPx()).coerceIn(center.x - radius * 0.7f, center.x + radius * 0.7f)
-            val reticleY = (center.y + sensorData.gyroX * -18.dp.toPx()).coerceIn(center.y - radius * 0.7f, center.y + radius * 0.7f)
-            val reticleCenter = Offset(reticleX, reticleY)
-
-            // Reticle Crosshair
-            val reticleColor = if (isPointerActive) NeonCoral else ArchCyan
-            val reticleSize = 12.dp.toPx()
-
-            drawLine(
-                color = reticleColor,
-                start = Offset(reticleCenter.x - reticleSize, reticleCenter.y),
-                end = Offset(reticleCenter.x + reticleSize, reticleCenter.y),
-                strokeWidth = 2.dp.toPx(),
-                cap = StrokeCap.Round
-            )
-            drawLine(
-                color = reticleColor,
-                start = Offset(reticleCenter.x, reticleCenter.y - reticleSize),
-                end = Offset(reticleCenter.x, reticleCenter.y + reticleSize),
-                strokeWidth = 2.dp.toPx(),
-                cap = StrokeCap.Round
-            )
-            drawCircle(
-                color = reticleColor,
-                radius = 3.5.dp.toPx(),
-                center = reticleCenter
-            )
-
-            // Angle tick marks along perimeter
-            for (deg in 0 until 360 step 30) {
-                val rad = Math.toRadians(deg.toDouble())
-                val p1 = Offset(
-                    (center.x + (radius - 5.dp.toPx()) * cos(rad)).toFloat(),
-                    (center.y + (radius - 5.dp.toPx()) * sin(rad)).toFloat()
-                )
-                val p2 = Offset(
-                    (center.x + radius * cos(rad)).toFloat(),
-                    (center.y + radius * sin(rad)).toFloat()
-                )
-                drawLine(
-                    color = ArchCyan.copy(alpha = 0.4f),
-                    start = p1,
-                    end = p2,
-                    strokeWidth = 1.dp.toPx()
+                Text(
+                    text = if (isPointerActive) "GYRO ACTIVO" else "GYRO REPOSO",
+                    color = if (isPointerActive) StatusGreen else TextMuted,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.5.sp
                 )
             }
         }
 
-        // Live HUD stats overlay in corners
+        // Live Telemetry Corner Overlays
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(10.dp)
+                .padding(14.dp)
         ) {
-            // Top Left: Attitude
-            androidx.compose.foundation.layout.Column(
-                modifier = Modifier.align(Alignment.TopStart)
-            ) {
-                Text(
-                    text = "ROLL: %+.1f°".format(sensorData.rollDeg),
-                    color = ArchCyan,
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold
-                )
+            // Top Left: Attitude Pitch / Roll
+            Column(modifier = Modifier.align(Alignment.TopStart)) {
                 Text(
                     text = "PITCH: %+.1f°".format(sensorData.pitchDeg),
-                    color = ArchCyan,
+                    color = TextMuted,
                     fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold
+                    fontFamily = FontFamily.Monospace
+                )
+                Text(
+                    text = "ROLL: %+.1f°".format(sensorData.rollDeg),
+                    color = TextMuted,
+                    fontSize = 10.sp,
+                    fontFamily = FontFamily.Monospace
                 )
             }
 
-            // Top Right: Motion Velocity
-            androidx.compose.foundation.layout.Column(
-                modifier = Modifier.align(Alignment.TopEnd),
-                horizontalAlignment = Alignment.End
-            ) {
+            // Top Right: Sensitivity Telemetry
+            Column(modifier = Modifier.align(Alignment.TopEnd), horizontalAlignment = Alignment.End) {
                 Text(
-                    text = "GYRO: %+.2f / %+.2f".format(sensorData.gyroZ, sensorData.gyroX),
-                    color = NeonViolet,
+                    text = "GYRO: %+.2f".format(sensorData.gyroZ),
+                    color = AccentSky,
                     fontSize = 10.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold
                 )
-                Text(
-                    text = if (isPointerActive) "STATUS: TRANSMITIENDO" else "STATUS: EN REPOSO",
-                    color = if (isPointerActive) NeonEmerald else TextMuted,
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            // Bottom Center: Live Sent Vector
-            if (isPointerActive) {
-                Text(
-                    text = "DX: %+.1f  DY: %+.1f".format(sensorData.deltaSentX, sensorData.deltaSentY),
-                    color = NeonCoral,
-                    fontSize = 11.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                )
+                if (isPointerActive) {
+                    Text(
+                        text = "DX: %+.1f DY: %+.1f".format(sensorData.deltaSentX, sensorData.deltaSentY),
+                        color = StatusGreen,
+                        fontSize = 10.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }

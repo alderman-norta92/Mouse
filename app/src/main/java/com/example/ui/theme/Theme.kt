@@ -1,7 +1,6 @@
 package com.example.ui.theme
 
 import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -12,18 +11,16 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
-    primary = ArchCyan,
-    onPrimary = Color(0xFF001F29),
-    primaryContainer = Color(0xFF004D61),
-    onPrimaryContainer = Color(0xFFBBE9FF),
-    secondary = NeonViolet,
-    onSecondary = Color(0xFF381E72),
-    secondaryContainer = Color(0xFF4F378B),
-    onSecondaryContainer = Color(0xFFEADDFF),
-    tertiary = NeonEmerald,
-    onTertiary = Color(0xFF003920),
-    tertiaryContainer = Color(0xFF005230),
-    onTertiaryContainer = Color(0xFF8CF8AC),
+    primary = AccentSky,
+    onPrimary = Color(0xFF0F1113),
+    primaryContainer = Color(0xFF1E293B),
+    onPrimaryContainer = Color(0xFFBAE6FD),
+    secondary = AccentIndigo,
+    onSecondary = Color(0xFF1E1B4B),
+    secondaryContainer = Color(0xFF312E81),
+    onSecondaryContainer = Color(0xFFE0E7FF),
+    tertiary = StatusGreen,
+    onTertiary = Color(0xFF052E16),
     background = BackgroundDark,
     onBackground = TextPrimary,
     surface = BackgroundSurface,
@@ -31,14 +28,14 @@ private val DarkColorScheme = darkColorScheme(
     surfaceVariant = BackgroundCard,
     onSurfaceVariant = TextSecondary,
     outline = GlassBorder,
-    outlineVariant = GlassBorderMuted,
-    error = NeonCoral,
+    outlineVariant = GlassBorderSubtle,
+    error = StatusCoral,
     onError = Color.White
 )
 
 @Composable
 fun MyApplicationTheme(
-    darkTheme: Boolean = true, // Default to sleek cyber dark theme
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val colorScheme = DarkColorScheme

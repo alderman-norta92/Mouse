@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,18 +40,48 @@ import com.example.model.MouseConfig
 import com.example.ui.components.CyberButton
 import com.example.ui.components.CyberSlider
 import com.example.ui.components.GlassCard
-import com.example.ui.theme.ArchBlue
-import com.example.ui.theme.ArchCyan
+import com.example.ui.theme.AccentSky
+import com.example.ui.theme.BackgroundCard
 import com.example.ui.theme.GlassBorder
 import com.example.ui.theme.GlassSurface
-import com.example.ui.theme.NeonCoral
-import com.example.ui.theme.NeonEmerald
-import com.example.ui.theme.NeonViolet
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
-import com.example.ui.theme.WaylandGold
 import com.example.viewmodel.MainViewModel
+
+@Composable
+fun SettingToggleRow(
+    title: String,
+    desc: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF141519))
+            .border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Text(desc, color = TextMuted, fontSize = 10.sp)
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = AccentSky,
+                checkedTrackColor = Color(0xFF1E293B),
+                uncheckedThumbColor = TextMuted,
+                uncheckedTrackColor = Color(0xFF141519)
+            )
+        )
+    }
+}
 
 @Composable
 fun SettingsScreen(
@@ -65,7 +94,7 @@ fun SettingsScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Sensitivity Calibration Card
@@ -75,16 +104,16 @@ fun SettingsScreen(
                     Icon(
                         imageVector = Icons.Default.Tune,
                         contentDescription = "Ajustes",
-                        tint = ArchCyan,
+                        tint = AccentSky,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "CALIBRACIÓN Y SENSIBILIDAD",
-                        color = ArchCyan,
+                        color = AccentSky,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace
+                        letterSpacing = 1.sp
                     )
                 }
 
@@ -95,7 +124,7 @@ fun SettingsScreen(
                     valueRange = 0.2f..4.0f,
                     label = "Sensibilidad Giroscopio (Aire)",
                     valueFormatted = "%.2fx".format(config.gyroSensitivity),
-                    tintColor = ArchCyan
+                    tintColor = AccentSky
                 )
 
                 // Trackpad Sensitivity
@@ -105,7 +134,7 @@ fun SettingsScreen(
                     valueRange = 0.2f..4.0f,
                     label = "Sensibilidad Trackpad Táctil",
                     valueFormatted = "%.2fx".format(config.trackpadSensitivity),
-                    tintColor = NeonViolet
+                    tintColor = AccentSky
                 )
 
                 // Scroll Sensitivity
@@ -115,7 +144,7 @@ fun SettingsScreen(
                     valueRange = 0.2f..3.0f,
                     label = "Sensibilidad Scroll / Rueda",
                     valueFormatted = "%.2fx".format(config.scrollSensitivity),
-                    tintColor = NeonEmerald
+                    tintColor = AccentSky
                 )
 
                 // Deadzone Filter
@@ -123,9 +152,9 @@ fun SettingsScreen(
                     value = config.deadzone,
                     onValueChange = { viewModel.updateConfig { c -> c.copy(deadzone = it) } },
                     valueRange = 0.000f..0.040f,
-                    label = "Zona Muerta (Filtro de Temblor)",
+                    label = "Zona Muerta (Filtro Temblor)",
                     valueFormatted = "%.3f".format(config.deadzone),
-                    tintColor = WaylandGold
+                    tintColor = AccentSky
                 )
 
                 // Smoothing EMA
@@ -135,7 +164,7 @@ fun SettingsScreen(
                     valueRange = 0.10f..0.90f,
                     label = "Suavizado Exponencial (EMA)",
                     valueFormatted = "%.2f".format(config.smoothingFactor),
-                    tintColor = NeonCoral
+                    tintColor = AccentSky
                 )
             }
         }
@@ -145,10 +174,10 @@ fun SettingsScreen(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = "MODO DE ACTIVACIÓN DEL RATÓN AÉREO",
-                    color = NeonViolet,
+                    color = TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace
+                    letterSpacing = 1.sp
                 )
 
                 GyroMode.values().forEach { mode ->
@@ -156,24 +185,24 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) Color(0xFF132B45) else GlassSurface)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(if (isSelected) Color(0xFF192533) else Color(0xFF141519))
                             .border(
                                 width = 1.dp,
-                                color = if (isSelected) ArchCyan else GlassBorder,
-                                shape = RoundedCornerShape(12.dp)
+                                color = if (isSelected) AccentSky else GlassBorder,
+                                shape = RoundedCornerShape(16.dp)
                             )
                             .clickable {
                                 viewModel.updateConfig { it.copy(gyroMode = mode) }
                             }
-                            .padding(12.dp),
+                            .padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = mode.label,
-                                color = if (isSelected) ArchCyan else TextPrimary,
+                                color = if (isSelected) AccentSky else TextPrimary,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
                             )
@@ -187,29 +216,29 @@ fun SettingsScreen(
                             modifier = Modifier
                                 .size(18.dp)
                                 .clip(RoundedCornerShape(9.dp))
-                                .background(if (isSelected) ArchCyan else Color.Transparent)
-                                .border(2.dp, if (isSelected) ArchCyan else TextMuted, RoundedCornerShape(9.dp))
+                                .background(if (isSelected) AccentSky else Color.Transparent)
+                                .border(2.dp, if (isSelected) AccentSky else TextMuted, RoundedCornerShape(9.dp))
                         )
                     }
                 }
             }
         }
 
-        // Axes and Toggles Card
+        // Advanced Control Options Card
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = "OPCIONES AVANZADAS DE CONTROL",
-                    color = NeonEmerald,
+                    color = TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace
+                    letterSpacing = 1.sp
                 )
 
                 // Acceleration Curve
                 SettingToggleRow(
                     title = "Aceleración Dinámica del Puntero",
-                    desc = "Aumenta la velocidad en movimientos rápidos",
+                    desc = "Aumenta la velocidad en giros rápidos",
                     checked = config.mouseAcceleration,
                     onCheckedChange = { chk -> viewModel.updateConfig { it.copy(mouseAcceleration = chk) } }
                 )
@@ -252,40 +281,6 @@ fun SettingsScreen(
             icon = {
                 Icon(Icons.Default.Refresh, contentDescription = "Reset", tint = TextMuted, modifier = Modifier.size(16.dp))
             }
-        )
-    }
-}
-
-@Composable
-fun SettingToggleRow(
-    title: String,
-    desc: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(GlassSurface)
-            .border(1.dp, GlassBorder, RoundedCornerShape(12.dp))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-            Text(desc, color = TextMuted, fontSize = 10.sp)
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = ArchCyan,
-                checkedTrackColor = ArchBlue,
-                uncheckedThumbColor = TextMuted,
-                uncheckedTrackColor = Color(0xFF1E293B)
-            )
         )
     }
 }

@@ -127,6 +127,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         sensorManager.updateConfig(updated)
     }
 
+    fun pauseSensors() {
+        sensorManager.stop()
+    }
+
+    fun resumeSensors() {
+        sensorManager.start()
+    }
+
     override fun onCleared() {
         super.onCleared()
         sensorManager.stop()

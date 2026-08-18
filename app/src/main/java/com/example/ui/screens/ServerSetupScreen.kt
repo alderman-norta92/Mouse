@@ -23,12 +23,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -58,17 +55,15 @@ import com.example.ui.components.GlassCard
 import com.example.ui.components.StatusBadge
 import com.example.ui.components.WaylandLogo
 import com.example.ui.components.triggerHapticFeedback
-import com.example.ui.theme.ArchBlue
-import com.example.ui.theme.ArchCyan
+import com.example.ui.theme.AccentSky
+import com.example.ui.theme.BackgroundCard
+import com.example.ui.theme.BackgroundSurface
 import com.example.ui.theme.GlassBorder
-import com.example.ui.theme.GlassSurface
-import com.example.ui.theme.NeonCoral
-import com.example.ui.theme.NeonEmerald
-import com.example.ui.theme.NeonViolet
+import com.example.ui.theme.StatusCoral
+import com.example.ui.theme.StatusGreen
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
-import com.example.ui.theme.WaylandGold
 import com.example.viewmodel.MainViewModel
 
 fun copyToClipboard(context: Context, label: String, text: String) {
@@ -91,6 +86,69 @@ fun shareScriptIntent(context: Context, scriptText: String) {
 }
 
 @Composable
+fun StepCommandCard(
+    stepNumber: String,
+    title: String,
+    desc: String,
+    command: String
+) {
+    val context = LocalContext.current
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF141519))
+            .border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
+            .padding(12.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "PASO $stepNumber: $title",
+                    color = TextPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp
+                )
+                CyberButton(
+                    text = "Copiar",
+                    onClick = { copyToClipboard(context, "Comando Paso $stepNumber", command) },
+                    isPrimary = false,
+                    modifier = Modifier.height(28.dp),
+                    testTag = "copy_step_$stepNumber",
+                    icon = {
+                        Icon(Icons.Default.ContentCopy, contentDescription = "Copiar", tint = AccentSky, modifier = Modifier.size(12.dp))
+                    }
+                )
+            }
+            Text(
+                text = desc,
+                color = TextMuted,
+                fontSize = 10.sp
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0xFF0C0E12))
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    text = "$ $command",
+                    color = AccentSky,
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun ServerSetupScreen(
     viewModel: MainViewModel,
     modifier: Modifier = Modifier
@@ -110,7 +168,7 @@ fun ServerSetupScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Connection Header Card
@@ -126,24 +184,24 @@ fun ServerSetupScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "CONEXIÓN ARCH WAYLAND",
-                            color = ArchCyan,
+                            color = AccentSky,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace
+                            letterSpacing = 1.sp
                         )
                     }
 
                     StatusBadge(
                         label = when (connectionStatus) {
-                            ConnectionStatus.CONNECTED -> if (pingMs >= 0) "CONECTADO (${pingMs}ms)" else "CONECTADO"
+                            ConnectionStatus.CONNECTED -> if (pingMs >= 0) "ONLINE (${pingMs}ms)" else "ONLINE"
                             ConnectionStatus.CONNECTING -> "CONECTANDO..."
                             ConnectionStatus.ERROR -> "ERROR"
                             ConnectionStatus.DISCONNECTED -> "DESCONECTADO"
                         },
                         color = when (connectionStatus) {
-                            ConnectionStatus.CONNECTED -> NeonEmerald
-                            ConnectionStatus.CONNECTING -> NeonViolet
-                            ConnectionStatus.ERROR -> NeonCoral
+                            ConnectionStatus.CONNECTED -> StatusGreen
+                            ConnectionStatus.CONNECTING -> AccentSky
+                            ConnectionStatus.ERROR -> StatusCoral
                             ConnectionStatus.DISCONNECTED -> TextMuted
                         }
                     )
@@ -168,12 +226,12 @@ fun ServerSetupScreen(
                             .weight(2f)
                             .testTag("server_ip_input"),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = ArchCyan,
+                            focusedBorderColor = AccentSky,
                             unfocusedBorderColor = GlassBorder,
                             focusedTextColor = TextPrimary,
                             unfocusedTextColor = TextPrimary
                         ),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
                         singleLine = true
                     )
 
@@ -185,12 +243,12 @@ fun ServerSetupScreen(
                             .weight(1f)
                             .testTag("server_port_input"),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = ArchCyan,
+                            focusedBorderColor = AccentSky,
                             unfocusedBorderColor = GlassBorder,
                             focusedTextColor = TextPrimary,
                             unfocusedTextColor = TextPrimary
                         ),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
                         singleLine = true
                     )
                 }
@@ -216,7 +274,6 @@ fun ServerSetupScreen(
                             text = "Desconectar",
                             onClick = { viewModel.disconnect() },
                             isPrimary = false,
-                            glowColor = NeonCoral,
                             modifier = Modifier.weight(1f),
                             testTag = "disconnect_server_btn"
                         )
@@ -232,12 +289,12 @@ fun ServerSetupScreen(
                         icon = {
                             if (isScanning) {
                                 CircularProgressIndicator(
-                                    color = ArchCyan,
+                                    color = AccentSky,
                                     modifier = Modifier.size(14.dp),
                                     strokeWidth = 2.dp
                                 )
                             } else {
-                                Icon(Icons.Default.Search, contentDescription = "Escanear", tint = ArchCyan, modifier = Modifier.size(14.dp))
+                                Icon(Icons.Default.Search, contentDescription = "Escanear", tint = AccentSky, modifier = Modifier.size(14.dp))
                             }
                         }
                     )
@@ -251,19 +308,19 @@ fun ServerSetupScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "SERVIDORES DETECTADOS EN LA RED",
-                        color = NeonEmerald,
+                        color = StatusGreen,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace
+                        letterSpacing = 1.sp
                     )
 
                     for (server in discoveredServers) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFF0F2338))
-                                .border(1.dp, NeonEmerald.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color(0xFF141A22))
+                                .border(1.dp, StatusGreen.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
                                 .clickable {
                                     inputIp = server.ip
                                     inputPort = server.port.toString()
@@ -301,11 +358,11 @@ fun ServerSetupScreen(
                     WaylandLogo(size = 20.dp)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "GUÍA RÁPIDA DE INSTALACIÓN EN ARCH LINUX",
-                        color = WaylandGold,
+                        text = "GUÍA DE INSTALACIÓN ARCH LINUX",
+                        color = TextSecondary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace
+                        letterSpacing = 1.sp
                     )
                 }
 
@@ -313,7 +370,7 @@ fun ServerSetupScreen(
                 StepCommandCard(
                     stepNumber = "1",
                     title = "Instalar paquetes necesarios",
-                    desc = "python-evdev crea el ratón virtual en el kernel de Linux para Wayland",
+                    desc = "python-evdev crea el ratón virtual uinput para Wayland",
                     command = WaylandServerScript.ARCH_PACKAGE_INSTALL
                 )
 
@@ -344,11 +401,11 @@ fun ServerSetupScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "CÓDIGO COMPLETO DEL SERVIDOR PYTHON",
-                        color = ArchCyan,
+                        text = "CÓDIGO COMPLETO SERVIDOR PYTHON",
+                        color = AccentSky,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace
+                        letterSpacing = 0.5.sp
                     )
 
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -361,7 +418,7 @@ fun ServerSetupScreen(
                             modifier = Modifier.height(32.dp),
                             testTag = "copy_server_script_btn",
                             icon = {
-                                Icon(Icons.Default.ContentCopy, contentDescription = "Copiar", tint = ArchCyan, modifier = Modifier.size(13.dp))
+                                Icon(Icons.Default.ContentCopy, contentDescription = "Copiar", tint = AccentSky, modifier = Modifier.size(13.dp))
                             }
                         )
 
@@ -374,7 +431,7 @@ fun ServerSetupScreen(
                             modifier = Modifier.height(32.dp),
                             testTag = "share_server_script_btn",
                             icon = {
-                                Icon(Icons.Default.Share, contentDescription = "Compartir", tint = NeonViolet, modifier = Modifier.size(13.dp))
+                                Icon(Icons.Default.Share, contentDescription = "Compartir", tint = TextSecondary, modifier = Modifier.size(13.dp))
                             }
                         )
                     }
@@ -385,10 +442,10 @@ fun ServerSetupScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(180.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF060B14))
-                        .border(1.dp, Color(0xFF1E293B), RoundedCornerShape(12.dp))
-                        .padding(10.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color(0xFF101216))
+                        .border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
+                        .padding(12.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
                     Text(
@@ -399,69 +456,6 @@ fun ServerSetupScreen(
                         lineHeight = 14.sp
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun StepCommandCard(
-    stepNumber: String,
-    title: String,
-    desc: String,
-    command: String
-) {
-    val context = LocalContext.current
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFF091222))
-            .border(1.dp, Color(0xFF1E293B), RoundedCornerShape(12.dp))
-            .padding(10.dp)
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "PASO $stepNumber: $title",
-                    color = TextPrimary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp
-                )
-                CyberButton(
-                    text = "Copiar",
-                    onClick = { copyToClipboard(context, "Comando Paso $stepNumber", command) },
-                    isPrimary = false,
-                    modifier = Modifier.height(28.dp),
-                    testTag = "copy_step_$stepNumber",
-                    icon = {
-                        Icon(Icons.Default.ContentCopy, contentDescription = "Copiar", tint = ArchCyan, modifier = Modifier.size(12.dp))
-                    }
-                )
-            }
-            Text(
-                text = desc,
-                color = TextMuted,
-                fontSize = 10.sp
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF050912))
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = "$ $command",
-                    color = ArchCyan,
-                    fontSize = 11.sp,
-                    fontFamily = FontFamily.Monospace
-                )
             }
         }
     }

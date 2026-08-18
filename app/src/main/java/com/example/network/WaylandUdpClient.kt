@@ -123,9 +123,15 @@ class WaylandUdpClient(
     private fun handleServerResponse(response: String) {
         if (response.startsWith("PONG:")) {
             try {
-                val sentTime = response.removePrefix("PONG:").toLong()
-                val rtt = System.currentTimeMillis() - sentTime
-                _lastPingMs.value = rtt
+                val payload = response.removePrefix("PONG:")
+                val timestampStr = payload.split(":").firstOrNull() ?: payload
+                val sentTime = timestampStr.toLongOrNull()
+                if (sentTime != null) {
+                    val rtt = System.currentTimeMillis() - sentTime
+                    _lastPingMs.value = rtt.coerceAtLeast(0L)
+                } else {
+                    _lastPingMs.value = 1L
+                }
                 if (_connectionStatus.value != ConnectionStatus.CONNECTED) {
                     _connectionStatus.value = ConnectionStatus.CONNECTED
                 }

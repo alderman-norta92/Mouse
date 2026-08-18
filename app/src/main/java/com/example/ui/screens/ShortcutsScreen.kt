@@ -13,22 +13,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -40,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -51,16 +41,11 @@ import androidx.compose.ui.unit.sp
 import com.example.ui.components.ArchLinuxLogo
 import com.example.ui.components.CyberButton
 import com.example.ui.components.GlassCard
-import com.example.ui.components.triggerHapticFeedback
-import com.example.ui.theme.ArchBlue
-import com.example.ui.theme.ArchCyan
+import com.example.ui.theme.AccentSky
 import com.example.ui.theme.BackgroundCard
+import com.example.ui.theme.BackgroundSurface
 import com.example.ui.theme.GlassBorder
-import com.example.ui.theme.GlassSurface
-import com.example.ui.theme.NeonAmber
-import com.example.ui.theme.NeonCoral
-import com.example.ui.theme.NeonEmerald
-import com.example.ui.theme.NeonViolet
+import com.example.ui.theme.StatusGreen
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
@@ -72,14 +57,13 @@ fun ShortcutsScreen(
     viewModel: MainViewModel,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     var inputText by remember { mutableStateOf("") }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Direct Text Typing Streamer Card
@@ -89,16 +73,16 @@ fun ShortcutsScreen(
                     Icon(
                         imageVector = Icons.Default.Keyboard,
                         contentDescription = "Teclado",
-                        tint = ArchCyan,
+                        tint = AccentSky,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "TRANSMISIÓN DE TEXTO DIRECTA",
-                        color = ArchCyan,
+                        color = AccentSky,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace
+                        letterSpacing = 1.sp
                     )
                 }
 
@@ -110,18 +94,18 @@ fun ShortcutsScreen(
                     OutlinedTextField(
                         value = inputText,
                         onValueChange = { inputText = it },
-                        placeholder = { Text("Escribe aquí para escribir en Linux...", color = TextMuted, fontSize = 13.sp) },
+                        placeholder = { Text("Escribe aquí para enviar a Linux...", color = TextMuted, fontSize = 13.sp) },
                         modifier = Modifier
                             .weight(1f)
                             .testTag("text_stream_input"),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = ArchCyan,
+                            focusedBorderColor = AccentSky,
                             unfocusedBorderColor = GlassBorder,
                             focusedTextColor = TextPrimary,
                             unfocusedTextColor = TextPrimary,
-                            cursorColor = ArchCyan
+                            cursorColor = AccentSky
                         ),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
                         singleLine = true
                     )
 
@@ -135,7 +119,7 @@ fun ShortcutsScreen(
                             }
                         },
                         icon = {
-                            Icon(Icons.Default.Send, contentDescription = "Enviar", tint = Color.Black, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.Send, contentDescription = "Enviar", tint = Color(0xFF0F1113), modifier = Modifier.size(14.dp))
                         },
                         testTag = "send_text_btn"
                     )
@@ -147,11 +131,11 @@ fun ShortcutsScreen(
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "CONTROL MULTIMEDIA & VOLUMEN",
-                    color = NeonEmerald,
+                    text = "CONTROL MULTIMEDIA & AUDIO",
+                    color = TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace
+                    letterSpacing = 1.sp
                 )
 
                 Row(
@@ -196,7 +180,6 @@ fun ShortcutsScreen(
                         text = "⏯️ Play/Pausa",
                         onClick = { viewModel.sendCommand("MEDIA_PLAY") },
                         isPrimary = true,
-                        glowColor = NeonEmerald,
                         modifier = Modifier.weight(1.3f),
                         testTag = "media_play_btn"
                     )
@@ -211,15 +194,15 @@ fun ShortcutsScreen(
             }
         }
 
-        // Wayland Workspaces Switcher (Hyprland / Sway)
+        // Wayland Workspaces Switcher
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "ESPACIOS DE TRABAJO (HYPRLAND / SWAY)",
-                    color = NeonViolet,
+                    color = TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace
+                    letterSpacing = 1.sp
                 )
 
                 Row(
@@ -249,10 +232,10 @@ fun ShortcutsScreen(
                 ) {
                     Text(
                         text = "ATAJOS CLAVE ARCH WAYLAND",
-                        color = ArchCyan,
+                        color = AccentSky,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace
+                        letterSpacing = 1.sp
                     )
                     ArchLinuxLogo(size = 20.dp)
                 }
@@ -268,27 +251,21 @@ fun ShortcutsScreen(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(Color(0xFF0F1B2F))
-                                        .border(1.dp, GlassBorder, RoundedCornerShape(12.dp))
-                                        .padding(10.dp)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(Color(0xFF141519))
+                                        .border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
+                                        .padding(12.dp)
                                 ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = "${sc.iconEmoji} ${sc.title}",
-                                                color = TextPrimary,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 12.sp
-                                            )
-                                        }
+                                        Text(
+                                            text = "${sc.iconEmoji} ${sc.title}",
+                                            color = TextPrimary,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.sp
+                                        )
                                         Text(
                                             text = sc.keyCombo,
-                                            color = ArchCyan,
+                                            color = AccentSky,
                                             fontSize = 10.sp,
                                             fontFamily = FontFamily.Monospace
                                         )
@@ -317,11 +294,11 @@ fun ShortcutsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "D-PAD / MODO PRESENTACIÓN",
-                    color = WaylandGold,
+                    text = "D-PAD / PRESENTACIÓN",
+                    color = TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace
+                    letterSpacing = 1.sp
                 )
 
                 // Up
@@ -349,7 +326,6 @@ fun ShortcutsScreen(
                         text = "ENTER",
                         onClick = { viewModel.sendKey("ENTER") },
                         isPrimary = true,
-                        glowColor = WaylandGold,
                         modifier = Modifier.width(90.dp),
                         testTag = "dpad_enter"
                     )
